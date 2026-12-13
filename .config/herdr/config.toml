@@ -1,0 +1,90 @@
+# herdr config — ported from ~/.config/tmux/tmux.conf
+# tmux session -> herdr workspace, tmux window -> herdr tab, pane -> pane
+#####################################################################
+
+onboarding = false
+
+[theme]
+# "terminal" uses your terminal's palette (same as the tmux color0-15 setup)
+name = "terminal"
+auto_switch = false
+
+[theme.custom]
+# tmux status-style bg=default
+panel_bg = "reset"
+
+[terminal]
+# New panes/tabs/workspaces open in the current pane's directory
+new_cwd = "follow"
+
+[ui]
+# set -g status-position top
+tab_bar_position = "top"
+# window-status-current-style fg=colour6 (cyan) bold
+accent = "cyan"
+# set-titles-string "[#S] #W"
+window_title = "[{workspace}] {tab}"
+# tmux-style internal splitters: no outer frame, no gaps between panes
+pane_outer_borders = false
+pane_gaps = false
+# tmux new-window doesn't ask for a name
+prompt_new_tab_name = false
+# set -g mouse on
+mouse_capture = true
+copy_on_select = true
+# herdr extras
+status_indicators = "symbols"
+show_agent_labels_on_pane_borders = true
+# Zoom indicator on the right of the tab bar (tmux status-right was empty)
+tab_bar_right = [{ type = "zoom" }]
+
+[ui.toast]
+delivery = "herdr"
+
+[keys]
+prefix = "ctrl+b"
+
+# --- Panes: vim-style (bind h/j/k/l select-pane) ---
+focus_pane_left = "prefix+h"
+focus_pane_down = "prefix+j"
+focus_pane_up = "prefix+k"
+focus_pane_right = "prefix+l"
+last_pane = "prefix+semicolon"     # tmux default: prefix ;
+
+# --- Splits: bind \ split-window -h / bind - split-window -v ---
+split_vertical = "prefix+backslash"  # side by side
+split_horizontal = "prefix+minus"    # stacked
+close_pane = "prefix+x"
+zoom = "prefix+z"
+
+# --- Tabs (tmux windows) ---
+new_tab = "prefix+c"
+previous_tab = "ctrl+shift+h"      # bind -n C-S-h previous-window
+next_tab = "ctrl+shift+l"          # bind -n C-S-l next-window
+switch_tab = "prefix+1..9"         # base-index 1
+rename_tab = "prefix+comma"        # tmux default: prefix ,
+close_tab = "prefix+ampersand"     # tmux default: prefix &
+
+# --- Workspaces (tmux sessions) ---
+previous_workspace = "ctrl+shift+k"  # bind -n C-S-k switch-client -p
+next_workspace = "ctrl+shift+j"      # bind -n C-S-j switch-client -n
+workspace_picker = "prefix+w"        # tmux default: choose-tree
+rename_workspace = "prefix+$"         # tmux default: prefix $
+new_workspace = "prefix+shift+n"
+close_workspace = "prefix+shift+d"
+detach = "prefix+d"                  # tmux default: prefix d
+
+# --- Misc ---
+reload_config = "prefix+r"           # bind r source-file ...
+resize_mode = "prefix+shift+r"       # moved off r to make room for reload
+edit_scrollback = "prefix+["          # tmux copy-mode (prefix [) -> scrollback in $EDITOR
+goto = "prefix+f"                    # herdr goto moved off g for the sessionizer
+toggle_sidebar = "prefix+b"
+
+# bind-key g run-shell "tmux neww ~/.local/bin/tmux-sessionizer"
+[[keys.command]]
+key = "prefix+g"
+type = "popup"
+command = "~/.local/bin/herdr-sessionizer"
+width = "60%"
+height = "50%"

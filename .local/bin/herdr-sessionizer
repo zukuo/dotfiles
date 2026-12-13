@@ -1,0 +1,55 @@
+#!/usr/bin/env bash
+# herdr port of tmux-sessionizer: pick a project dir, focus its workspace or create one.
+
+FIND_DIRS=(
+    ${DEV_DIR}
+)
+
+SINGLE_DIRS=(
+    ${DEV_DIR}
+    ${HOME}/.config
+)
+
+if [[ $# -eq 1 ]]; then
+    selected=$1
+else
+    selected=$(
+        {
+            fd . ${FIND_DIRS[@]} --type d -d 1;
+            printf "%s\n" "${SINGLE_DIRS[@]}"
+        } | \
+        sed "s|^$HOME/||" | \
+        fzf
+    )
+
+    if [[ -n "$selected" ]]; then
+        selected="$HOME/$selected"
+    fi
+fi
+
+if [[ -z $selected ]]; then
+    exit 0
+fi
+
+selected="${selected%/}"
+selected_name=$(basename "$selected" | tr . _)
+
+# Not inside herdr: start/attach herdr in that directory
+if [[ -z $HERDR_ENV ]] && ! herdr status server 2>/dev/null | grep -q 'status: running'; then
+    cd "$selected" && exec herdr
+fi
+
+# Focus an existing workspace with that label, otherwise create one
+existing=$(herdr workspace list 2>/dev/null | python3 -c '
+import json, sys
+name = sys.argv[1]
+for w in json.load(sys.stdin)["result"]["workspaces"]:
+    if w.get("label") == name:
+        print(w["workspace_id"]); break
+' "$selected_name")
+
+if [[ -n $existing ]]; then
+    herdr workspace focus "$existing" >/dev/null
+else
+    herdr workspace create --cwd "$selected" --label "$selected_name" --focus >/dev/null
+fi
