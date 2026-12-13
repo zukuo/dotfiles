@@ -78,7 +78,8 @@ detach = "prefix+d"                  # tmux default: prefix d
 reload_config = "prefix+r"           # bind r source-file ...
 resize_mode = "prefix+shift+r"       # moved off r to make room for reload
 edit_scrollback = "prefix+["          # tmux copy-mode (prefix [) -> scrollback in $EDITOR
-goto = "prefix+f"                    # herdr goto moved off g for the sessionizer
+goto = "prefix+s"                    # pane/workspace switcher (like tmux choose-tree)
+settings = "prefix+shift+s"          # moved off s for goto
 toggle_sidebar = "prefix+b"
 
 # bind-key g run-shell "tmux neww ~/.local/bin/tmux-sessionizer"
